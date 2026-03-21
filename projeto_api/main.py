@@ -25,6 +25,17 @@ def listar_usuarios():
     conn.close()
     return dados
 
+@app.get("/usuarios/{id}")
+def listar_usuario(id: int):
+    conn = get_connection()
+    cursor = conn.cursor()
+
+    cursor.execute("SELECT * FROM usuarios WHERE id = ?", (id,))
+    dados = cursor.fetchone()
+
+    conn.close()
+    return dados
+
 @app.post("/usuarios")
 def criar_usuario(nome: str, idade: int):
     conn = get_connection()
@@ -39,4 +50,49 @@ def criar_usuario(nome: str, idade: int):
     conn.close()
 
     return {"msg": "Usuário criado"}
+
+@app.post("/usuarios")
+def criar_usuario(nome: str, idade: int):
+    conn = get_connection()
+    cursor = conn.cursor()
+
+    cursor.execute(
+        "INSERT INTO usuarios (nome, idade) VALUES (?, ?)",
+        (nome, idade)
+    )
+
+    conn.commit()
+    conn.close()
+
+    return {"msg": "Usuário criado"}
+
+@app.delete("/usuarios")
+def deletar_usuario(id: str):
+    conn = get_connection()
+    cursor = conn.cursor()
+
+    cursor.execute(
+        "DELETE FROM usuarios WHERE id = ?",
+        (id)
+    )
+
+    conn.commit()
+    conn.close()
+
+    return {"msg": "Usuário deletado"}
+
+@app.put("/usuarios")
+def alterar_usuario(id: int, nome: str, idade: int):
+    conn = get_connection()
+    cursor = conn.cursor()
+
+    cursor.execute(
+        "UPDATE usuarios SET nome = ?, idade = ? WHERE id = ?",
+        (nome, idade, id)
+    )
+
+    conn.commit()
+    conn.close()
+
+    return {"msg": "Usuário alterado"}
           
