@@ -1,6 +1,7 @@
 
 from fastapi import FastAPI
 import sqlite3
+from typing import Optional
 
 # IMPORTANTE: executa a criação do banco/tabela
 import app.database.db
@@ -51,29 +52,14 @@ def criar_usuario(nome: str, idade: int):
 
     return {"msg": "Usuário criado"}
 
-@app.post("/usuarios")
-def criar_usuario(nome: str, idade: int):
-    conn = get_connection()
-    cursor = conn.cursor()
-
-    cursor.execute(
-        "INSERT INTO usuarios (nome, idade) VALUES (?, ?)",
-        (nome, idade)
-    )
-
-    conn.commit()
-    conn.close()
-
-    return {"msg": "Usuário criado"}
-
 @app.delete("/usuarios")
-def deletar_usuario(id: str):
+def deletar_usuario(id: int):
     conn = get_connection()
     cursor = conn.cursor()
 
     cursor.execute(
         "DELETE FROM usuarios WHERE id = ?",
-        (id)
+        (id,)
     )
 
     conn.commit()
@@ -95,4 +81,99 @@ def alterar_usuario(id: int, nome: str, idade: int):
     conn.close()
 
     return {"msg": "Usuário alterado"}
+
+@app.post("/produtos")
+def criar_produto(nome: str, categoria: str, preco: float):
+    conn = get_connection()
+    cursor = conn.cursor()
+
+    cursor.execute(
+        "INSERT INTO produtos (nome, categoria, preco) VALUES (?, ?, ?)",
+        (nome, categoria, preco)
+    )
+
+    conn.commit()
+    conn.close()
+
+    return {"msg": "Produto criado"}
+
+@app.get("/produto/{id}")
+def mostrar_produto_por_id(id: int):
+    conn = get_connection()
+    cursor = conn.cursor()
+
+    cursor.execute(
+        "SELECT * FROM produtos WHERE id = ?",
+        (id,)
+    )
+
+    dados = cursor.fetchone()
+    conn.close()
+
+    return dados
+
+@app.get("/produtos/{categoria}")
+def listar_produtos_por_categoria(categoria: str):
+    conn = get_connection()
+    cursor = conn.cursor()
+
+    cursor.execute(
+        "SELECT * FROM produtos WHERE categoria = ?",
+        (categoria,)
+    )
+
+    dados = cursor.fetchall()
+    conn.close()
+
+    return dados
+
+@app.get("/produtos/preco/{preco_min}/{preco_max}")
+def mostrar_preco_entre(preco_min: float, preco_max: float):
+    conn = get_connection()
+    cursor = conn.cursor()
+
+    cursor.execute(
+        "SELECT * FROM produtos WHERE preco BETWEEN ? AND ?",
+        (preco_min, preco_max)
+    )
+
+    dados = cursor.fetchall()
+    conn.close()
+
+    return dados
+
+
+
+
+@app.get("/produtos2")
+def listar_produtos(
+    categoria: str = None,
+    preco_min: Optional[float] = None,
+    preco_max: Optional[float] = None
+):
+    conn = get_connection()
+    cursor = conn.cursor()
+
+    query = "SELECT * FROM produtos WHERE 1=1"
+    params = []
+
+    if categoria:
+        query += " AND categoria = ?"
+        params.append(categoria)
+
+    if preco_min:
+        query += " AND preco >= ?"
+        params.append(preco_min)
+
+    if preco_max:
+        query += " AND preco <= ?"
+        params.append(preco_max)
+
+    cursor.execute(query, tuple(params))
+    dados = cursor.fetchall()
+
+    conn.close()
+    return dados
+          
+          
           

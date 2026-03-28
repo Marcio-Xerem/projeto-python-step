@@ -10,7 +10,7 @@ Este projeto foi criado para praticar fundamentos de backend com Python:
 - persistencia de dados com SQLite
 - organizacao basica de projeto por modulos
 
-Atualmente, a API permite listar e criar usuarios.
+Atualmente, a API permite operacoes de usuarios e produtos.
 
 ## Estrutura do Projeto
 
@@ -100,6 +100,50 @@ Resposta esperada:
 {"msg": "Usuario criado"}
 ```
 
+### GET /usuarios/{id}
+
+Retorna um usuario especifico pelo id.
+
+### PUT /usuarios
+
+Atualiza nome e idade de um usuario existente.
+
+Parametros (query):
+
+- id: int
+- nome: string
+- idade: int
+
+### DELETE /usuarios
+
+Remove um usuario pelo id.
+
+Parametros (query):
+
+- id: int
+
+### POST /produtos
+
+Cria um novo produto.
+
+Parametros (query):
+
+- nome: string
+- categoria: string
+- preco: float
+
+### GET /produtos/id/{id}
+
+Busca um produto especifico pelo id.
+
+### GET /produtos/{categoria}
+
+Lista produtos de uma categoria especifica.
+
+### GET /produtos/preco/{preco_min}/{preco_max}
+
+Lista produtos com preco no intervalo informado.
+
 ## Banco de Dados
 
 O arquivo `database.db` e criado automaticamente na primeira execucao.
@@ -107,6 +151,7 @@ O arquivo `database.db` e criado automaticamente na primeira execucao.
 A tabela criada e:
 
 - usuarios (id, nome, idade)
+- produtos (id, nome, categoria, preco)
 
 ## Proximos Passos Sugeridos
 
