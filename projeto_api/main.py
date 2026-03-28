@@ -14,4 +14,7 @@ def listar():
 @app.post("/usuarios")
 def criar(nome: str):
     return usuario_controller.criar_usuario(nome)
+
+
+# projeto_minerv@1808
           
